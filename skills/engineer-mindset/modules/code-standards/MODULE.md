@@ -25,9 +25,11 @@ Read [references/core.md](references/core.md) for functions, modules, logic, alg
 
 ## Objects and components
 
-When code adds or reshapes a class, entity, service, inheritance/polymorphism choice or a growing set of variants (metrics, score types, columns), read [references/object-design.md](references/object-design.md). When it adds or reshapes frontend components, hooks, stores, client state or a view whose columns come from data, read [references/frontend.md](references/frontend.md). Both aim at one outcome: the next change lands in one owner.
+When code adds or reshapes a class, entity, service, Pydantic model with rules, inheritance/polymorphism choice or a growing set of variants (metrics, score types, columns), read [references/object-design.md](references/object-design.md). When it adds or reshapes frontend components, hooks, stores, client state or a view whose columns come from data, read [references/frontend.md](references/frontend.md). Both aim at one outcome: the next change lands in one owner.
 
 When code reads the same data or recomputes the same result more than once, copies a dataset, or adds a cache layer, read [references/caching-and-resources.md](references/caching-and-resources.md).
+
+When Python code is optimized for speed, memory or throughput, or picks an execution model (async, threads, processes, GPU), read [references/python-performance.md](references/python-performance.md).
 
 ## Distributed and operational behavior
 

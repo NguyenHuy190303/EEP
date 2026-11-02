@@ -1,6 +1,6 @@
 ---
 name: engineer-mindset
-description: Use when choosing an architecture, stack, library, schema, API shape, module boundary, class or UI component structure, caching; making a consequential engineering judgment, standards or readiness call; designing an LLM agent; or writing a skill, CLAUDE.md or agent brief. Ordinary local edits follow repository rules.
+description: Use when choosing an architecture, stack, library, schema, API shape, module boundary, class or UI component structure, caching or performance; making a consequential engineering judgment, standards or readiness call; designing an LLM agent; or writing a skill, CLAUDE.md or agent brief. Ordinary local edits follow repository rules.
 ---
 
 # Engineer mindset
@@ -20,6 +20,7 @@ Choose from the task and evidence already available. Read one starting module, t
 | System/service architecture, migration, build vs buy | [architecture](modules/architecture/MODULE.md) | Its economics, stack or system-design reference for that specific decision |
 | Code standards, class/object design, metric/column registries, frontend component structure, errors, retries, APIs, observability, algorithms or concurrency | [code standards](modules/code-standards/MODULE.md) | Its core, object-design, frontend, reliability, API or language reference for the affected boundary |
 | Caching, repeated reads or compute, duplicated data copies | [caching and resources](modules/code-standards/references/caching-and-resources.md) | [object design](modules/code-standards/references/object-design.md) when the duplicate is a definition |
+| Python speed, memory, throughput or execution model (async, threads, processes, GPU) | [python performance](modules/code-standards/references/python-performance.md) | [reliability diagnostics](references/reliability-diagnostics.md) for capacity under load; [evidence gates](references/evidence-gates.md) for a performance report |
 | Python setup, dependencies, scripts or requested tooling migration | `private/python/SKILL.md` when present, otherwise `eep:toolchain` | PEP 723 or project configuration only for the chosen task |
 | Module interfaces, deep/shallow modules, testability | [module design](modules/module-design/MODULE.md) | The vocabulary or testability reference selected there |
 | LLM tool/skill/harness boundaries, prompt patches or multi-agent design | `private/agent-design/SKILL.md` when present | `private/agent-systems.md` for worked cases |

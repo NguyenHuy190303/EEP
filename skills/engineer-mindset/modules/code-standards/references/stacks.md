@@ -7,12 +7,13 @@ Load only the sections present in the repository. Existing project configuration
 - Follow configured Ruff/Black/style settings; otherwise use [PEP 8](https://peps.python.org/pep-0008/) as baseline.
 - Use context managers for resources, narrow exceptions, exception chaining, explicit timezone-aware time, and immutable/value-oriented domain types where useful.
 - In async code, keep blocking I/O off the event loop, propagate cancellation, bound task fan-out, and use task groups/timeout contexts supported by the project's Python version.
-- Use vectorization only when it improves a measured data workload; clear loops are correct for orchestration and small collections.
+- Use vectorization only when it improves a measured data workload; clear loops are correct for orchestration and small collections. Speed, memory and execution-model choices: [python-performance.md](python-performance.md).
 
 ## TypeScript and JavaScript
 
 - Use the repository's formatter/linter and the strictest TypeScript options it already supports. Validate data crossing runtime boundaries; static types do not validate JSON.
 - Prefer discriminated unions for state, `unknown` before validation, immutable transformations where clear, and explicit ownership of shared state.
+- Objects: modules of functions over typed data by default; a `class` where state and its invariant live together or the framework expects one. A closed set of variants is a discriminated union, not a class hierarchy. Structural typing lets a seam be a small `interface` at the consumer.
 - Propagate `AbortSignal`/deadlines, avoid blocking the event loop, handle rejected promises once, and bound concurrent promises.
 - In frontend code, preserve semantic HTML, keyboard access, focus, accessible names, server/client boundaries, and one owner for state. Component, state and layer structure: [frontend.md](frontend.md).
 
@@ -24,12 +25,14 @@ Reference: [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/in
 - Pass `context.Context` at request boundaries; do not store it in structs. Propagate cancellation and deadlines.
 - Wrap errors with context and preserve identity for `errors.Is/As`. Do not log and return the same error at every layer.
 - Make goroutine ownership, shutdown, channel close responsibility, and concurrency bounds explicit. Avoid a goroutine per unbounded item.
+- Objects: accept interfaces, return concrete structs. Define a small interface in the package that consumes it, since implementation is implicit. Embedding is composition, not inheritance. `NewX` returns a usable value.
 
 ## Rust
 
 - Follow `rustfmt`, project Clippy policy, and the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/).
 - Model invalid states out with enums/newtypes. Use `Result`/`?`, preserve sources, and reserve panic for broken invariants or unrecoverable startup conditions defined by the application.
 - Keep ownership and lifetimes simple at public APIs. Minimize and document each `unsafe` block's invariant; audit FFI boundaries.
+- Objects: newtypes for value objects, enums for closed variants, a trait at a real seam (generics by default, `dyn Trait` when the set is chosen at runtime). Reuse is composition; there is no inheritance to reach for.
 - In async code, avoid blocking executors, bound spawned tasks/channels, and reason about cancellation safety and dropped futures.
 
 ## Java and Kotlin
@@ -38,6 +41,7 @@ Reference: [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/in
 - Use checked/unchecked exceptions consistently with the codebase; preserve causes and translate only at contract boundaries.
 - Propagate deadlines/cancellation through futures, coroutines, clients, and database calls. Bound executors and queues.
 - For Kotlin, use structured coroutines and sealed types; do not mix blocking work into coroutine dispatchers without an explicit dispatcher.
+- Objects: `record` (Java) or `data class` (Kotlin) for value objects, `sealed` types with exhaustive `switch`/`when` for closed variants, classes final unless designed for extension. Prefer composition to an abstract base class shared for reuse.
 
 References: [Google Java Style](https://google.github.io/styleguide/javaguide.html) and [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html).
 

@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- **`engineer-mindset` reaches object design during ordinary edits, and covers Pydantic.**
+  `object-design.md` gains resource lifetime (startup-created clients with a close path, no
+  import-time globals), identity by kind, `__eq__`/`__hash__`, one base exception per package, a
+  "Pydantic models" section (parse once at the trust boundary with `model_validate_json`, rules in
+  `Field`/validators, `frozen`, discriminated unions, split wire schema from domain object only when
+  they diverge, `TypedDict` validates nothing) and two smells (import-time client, re-checked dicts).
+  The code-standards module routes Pydantic models with rules there, `stacks.md` gains one
+  objects line each for TypeScript, Go, Rust and Java/Kotlin, and `review-pr` checks a diff that
+  adds or reshapes a class against the smell table. New manual eval case
+  `evals/engineer-mindset-object-design/`: one blind-graded sample per arm, 7/8 both (HEAD misses
+  client wiring and has three code errors; the new arm misses a named state transition).
+- **New `modules/code-standards/references/python-performance.md`**: measure first and price the
+  share of end-to-end time, an order of work (algorithm → data movement → native execution →
+  scheduling → runtime), execution-model table with IPC-copy and BLAS-oversubscription traps,
+  CPU-bound options, I/O/HTTP/DB, Polars/DuckDB, serialization (Pydantic at the boundary, msgspec
+  only with a benchmark), background jobs, GPU training and serving, runtime choice (3.15 JIT,
+  free-threaded build, lazy imports) checked against official docs on 2026-11-02. Routed from a new
+  `SKILL.md` row, the description ("performance"), the code-standards module and the Python stack
+  bullet; sources recorded in `references/sources.md`.
+
 ## 1.12.0 (2026-10-24)
 
 - **`engineer-mindset` defaults to the durable shape.** The common decision contract now treats work

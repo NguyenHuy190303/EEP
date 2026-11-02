@@ -93,6 +93,8 @@ Apply those extensions after this core; they stay in the project skill.
 
 For hacks, silent fallbacks or comment policy, read [team quality](references/team-quality.md). Its checks apply in full: failure handling stays deliberate, visible, distinguishable and bounded.
 
+When the diff adds or reshapes a class, hierarchy or Pydantic model, check it against the [object design smells](../engineer-mindset/modules/code-standards/references/object-design.md#smells-and-the-smallest-fix) and report hits at maintainability severity.
+
 Only when responding to findings on a PR you wrote, read [responding to review](references/responding-to-review.md).
 
 ## Close

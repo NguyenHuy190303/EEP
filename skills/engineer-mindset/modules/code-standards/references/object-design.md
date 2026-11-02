@@ -29,6 +29,11 @@ adapter. The repository's existing object style wins over this file.
 - **Constructors are cheap and leave the object valid.** No I/O, no network, no hidden globals.
   Expensive or fallible creation goes in a named factory (`Client.connect(config)`), so tests can
   build the object directly.
+- **An object that holds a resource owns its lifetime** (HTTP client, connection pool, file, loaded
+  model): it has `close()` and a context-manager form. Create shared clients once per process at
+  application startup and pass them in; an import-time global hides the dependency, leaks between
+  tests and is copied into forked workers.
+- **Identity follows the kind.** Entities compare by identity, value objects by every field.
 - **Inject a dependency at a real boundary** (clock, network, storage, third party), as
   [testability](../../module-design/references/testability.md) shows. Construct in-process
   collaborators directly; a container or DI framework is used only where the repository already has
@@ -85,6 +90,29 @@ adding KER is one more `Metric(...)` line, and the table gains a KER column with
   collaborator.
 - Module-level functions are the default unit; a class appears when state and invariant appear.
   Use `@property` for derived values, and keep setters off value objects.
+- A hand-written `__eq__` makes the class unhashable until `__hash__` is defined from the same
+  fields; a frozen dataclass does both.
+- Resource objects implement `__enter__`/`__exit__` (or `__aenter__`/`__aexit__`); a FastAPI app
+  creates shared clients in its `lifespan` handler.
+- One base exception per package; a subclass only where a caller handles it differently.
+
+### Pydantic models
+
+- **`BaseModel` sits at a trust boundary**: HTTP request and response, LLM structured output,
+  config, queue messages, files. Parse once there (`Model.model_validate_json(raw)` on the raw
+  bytes), then pass the validated model or a frozen dataclass inward. Internal layers take the typed
+  object, not a `dict` they re-check.
+- **A model that carries rules owns them** like any class: types and `Field` constraints first,
+  `@field_validator` for one field, `@model_validator(mode="after")` for a cross-field rule, and
+  `model_config = ConfigDict(frozen=True)` when it is a value. A closed set of shapes is a
+  discriminated union (`Field(discriminator="kind")`), not optional fields plus a status string.
+- **Split the wire schema from the domain object** when they start changing for different reasons
+  (API version vs business rule), not before. `model_construct()` skips validation; use it only on
+  data already validated.
+- `TypedDict` types dict-shaped data a framework hands you (LangGraph state, `**kwargs`) and
+  validates nothing at runtime; validate at the boundary that fills it.
+- Validation has a per-object cost. For internal hot paths, see
+  [python performance](python-performance.md#serialization-and-objects).
 
 ## Smells and the smallest fix
 
@@ -99,6 +127,8 @@ that it makes expensive.
 | Anemic model + service | Entities are field bags; services enforce their rules | Move each rule into the entity it guards |
 | Deep or base-class-for-reuse hierarchy | Subclasses override to undo parent behaviour | Replace with composition or a strategy |
 | Speculative interface | One implementation, no test fake | Inline the interface into the concrete class |
+| Import-time client | A module builds a client or connection on import; tests patch module globals | Create it at startup or in a factory and pass it in |
+| Re-checked dicts | Internal functions take `dict`, test keys and rebuild models | Parse once at the boundary; pass the typed model inward |
 
 Refactor only the part the current task touches; name larger structural debt in the report instead
 of fixing it in the same diff.
