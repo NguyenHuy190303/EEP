@@ -8,8 +8,8 @@ that pays for its build and maintenance cost.
 ## Measure first
 
 - **Name the target before changing code**: throughput (jobs/s, requests/s, tokens/s), latency
-  p50/p95/p99 with queue wait separated, resources (CPU, RAM, GPU, VRAM, memory bandwidth) or cost
-  per job. Fix the pass line before the run; a performance report follows
+  p50/p95/p99 with queue wait separated, resources (CPU, RAM, GPU, VRAM, memory bandwidth), cost
+  per job, or scalability (how latency and throughput hold as concurrency rises). Fix the pass line before the run; a performance report follows
   [evidence gates](../../../references/evidence-gates.md#performance-and-capacity-claims).
 - **Price the share first.** A request that spends 200 ms in model inference and 2 ms in Python
   gains under 1 ms from a 2× faster Python layer; batching, serving or queueing is where the time
@@ -27,6 +27,14 @@ that pays for its build and maintenance cost.
 | Database time | Query logs, `EXPLAIN ANALYZE` |
 | Native thread pools (BLAS, OpenMP) | `python -m threadpoolctl -i numpy` |
 | Regression guard | `pytest-benchmark`, `pyperformance` for interpreter changes |
+| Slow start-up | `python -X importtime` |
+
+```bash
+python -m profiling.sampling run --flamegraph -o cpu.html worker.py   # 3.15+
+python -m profiling.sampling attach <PID>
+memray run --native worker.py
+python -X importtime -c "import app" 2> imports.log
+```
 
 ## Order of work
 
@@ -40,6 +48,14 @@ that pays for its build and maintenance cost.
 
 Each later step costs more to build and maintain; take it only when the earlier ones leave the
 target unmet and a profiler names the remaining hotspot.
+
+## Dependency tiers
+
+| Tier | Contents | Add when |
+|---|---|---|
+| Baseline | The repository's CPython and tooling (uv, its configured linters, pytest), OpenTelemetry, profilers | Every service; tooling speeds development, not runtime |
+| Workload accelerators | uvloop, msgspec, NumPy, Numba, Polars, DuckDB, PyArrow, GPU runtimes | The workload needs it and a baseline benchmark exists |
+| Specialized execution | Free-threaded build, experimental JIT, Granian, Cython, PyO3/Rust, Triton | A profiled bottleneck remains and the gain pays the integration and maintenance cost |
 
 ## Execution model
 
@@ -103,12 +119,23 @@ default, and `cache=True` only removes the compile cost after the first run.
 |---|---|
 | Public API and LLM output contracts | Pydantic v2, `model_validate_json` on raw bytes |
 | Internal hot-path messages, after a benchmark on the real schema | `msgspec.Struct`; maintainer bandwidth has been thin, so the gain must pay for the dependency |
+| High-throughput binary messages between your own services | `msgspec.msgpack`, under the same benchmark rule |
 | General JSON encode/decode | `orjson` |
 | Large tabular data | Arrow / Parquet |
 | Binary buffers | `memoryview`, NumPy views |
 
 Keep Pydantic at the boundary ([object design](object-design.md#pydantic-models)); change an internal
 path only where a profile shows validation or encoding as the cost.
+
+## Memory and start-up
+
+- Stream instead of materializing: iterate files, query results and datasets in batches
+  (`itertools.batched`, 3.12+) rather than loading everything into a list.
+- Many small objects: `__slots__` or `@dataclass(slots=True)` cut per-object memory.
+- Workers forked from a preloaded parent (model, app): call `gc.freeze()` before the fork so the
+  collector does not touch inherited objects and copy-on-write pages stay shared.
+- Slow start-up: find the cost with `python -X importtime`, then import heavy libraries where they
+  are used, or with `lazy import` (3.15, PEP 810).
 
 ## Background jobs
 
@@ -143,7 +170,6 @@ Checked against python.org documentation on 2026-11-02; re-check before quoting 
   and costs a few percent single-threaded. Importing a C extension not marked free-thread-safe turns
   the GIL back on with a warning. Check every native dependency and the thread safety of shared
   state before relying on it.
-- **Lazy imports** (3.15, PEP 810: `lazy import x`) cut start-up time for CLIs and cold workers.
 
 ## Done when
 

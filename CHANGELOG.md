@@ -15,10 +15,11 @@
   client wiring and has three code errors; the new arm misses a named state transition).
 - **New `modules/code-standards/references/python-performance.md`**: measure first and price the
   share of end-to-end time, an order of work (algorithm → data movement → native execution →
-  scheduling → runtime), execution-model table with IPC-copy and BLAS-oversubscription traps,
-  CPU-bound options, I/O/HTTP/DB, Polars/DuckDB, serialization (Pydantic at the boundary, msgspec
-  only with a benchmark), background jobs, GPU training and serving, runtime choice (3.15 JIT,
-  free-threaded build, lazy imports) checked against official docs on 2026-11-02. Routed from a new
+  scheduling → runtime), dependency tiers, execution-model table with IPC-copy and
+  BLAS-oversubscription traps, CPU-bound options, I/O/HTTP/DB, Polars/DuckDB, serialization (Pydantic
+  at the boundary, msgspec only with a benchmark), memory and start-up (`gc.freeze()` before fork,
+  `-X importtime`), background jobs, GPU training and serving, runtime choice (3.15 JIT,
+  free-threaded build) checked against official docs on 2026-11-02. Routed from a new
   `SKILL.md` row, the description ("performance"), the code-standards module and the Python stack
   bullet; sources recorded in `references/sources.md`.
 
