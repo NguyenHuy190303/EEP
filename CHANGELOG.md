@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **New skill `html-report`**: designs and builds a Vietnamese HTML report as one standalone file.
+  There is no default look: Claude chooses layout and style from the content, and may use the bundled
+  templates, three starting styles and components, restyle them, or write the page from scratch. Fixed
+  rules cover correct numbers, a self-sufficient first screen, one continuous page and no breakage on
+  a phone. `scripts/build_report.py` embeds CSS, font, icons and SVG diagrams; `scripts/check_report.py`
+  screenshots two widths and lists overflow, small text, low contrast and JS errors. Manual eval case
+  `evals/html-report-open-look/`. Bundles Be Vietnam Pro (SIL OFL 1.1, `assets/OFL.txt`).
+
 - **`engineer-mindset` reaches object design during ordinary edits, and covers Pydantic.**
   `object-design.md` gains resource lifetime (startup-created clients with a close path, no
   import-time globals), identity by kind, `__eq__`/`__hash__`, one base exception per package, a

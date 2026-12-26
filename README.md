@@ -12,7 +12,7 @@
 
 </div>
 
-Eleven skills that push the agent to check evidence before it answers: deployed state over desired config, the commit CI actually tested, what a test cannot show, and "not ready" when the evidence is missing even if every box on the checklist is ticked. Each claim below links to the eval run behind it.
+Twelve skills that push the agent to check evidence before it answers: deployed state over desired config, the commit CI actually tested, what a test cannot show, and "not ready" when the evidence is missing even if every box on the checklist is ticked. Each claim below links to the eval run behind it.
 
 ## Install
 
@@ -75,11 +75,13 @@ Both arms refuse the release; the skill mostly adds the findings that need readi
 | `layout` | "where should this file / run / branch go, and what do I call it?" | A reorganization shows from → to → reason for every move before it runs. |
 | `cleanup` | "port in use", "disk is full", "kill the stray dev servers / Docker junk". It sorts each item into safe / ask / never and deletes nothing unasked. | You see the safe / ask / never table before anything is removed. |
 | `sentry-cli` | "look at this Sentry issue / trace / release" from the terminal. | The reply quotes the stack trace and first-seen release from the CLI, not a guess. |
+| `html-report` | "làm báo cáo HTML": a Vietnamese report page for research, a decision or a team sync. Claude picks the look and layout from the content; the bundled templates, styles and components are optional. | One offline HTML file. The first screen gives the conclusion and what the reader must do, and the bundled checker reports no layout fault at desktop and phone width. |
 
 ## Evidence
 
 - **Plugin evals** ([`evals/`](evals/), `claude plugin eval` format: `case.yaml` with graders, plus a `scaffold.sh` fixture). On 2026-09-27 (v1.6.0, haiku judge, 2–3 runs per case), 11 of 17 runs passed with the skill and 8 of 17 without it. The gain is modest and the judge is noisy; see [`evals/RESULTS.md`](evals/RESULTS.md). Only `investigate`, `review-pr`, `cards-readme`, `sentry-cli` and `grill-me` have cases so far.
 - **engineer-mindset** release-gate case, as above. It is single-sample, and its limits are written next to the results.
+- **html-report** has a manual case with four topics, one run each and no blind grading: [`evals/html-report-open-look/`](evals/html-report-open-look/).
 
 The evals measure whether the skill changes the answer on these cases. They do not show that EEP beats other plugins.
 
